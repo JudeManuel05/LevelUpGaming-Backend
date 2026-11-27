@@ -1,0 +1,3 @@
+# Copia este archivo como "atlas.properties" y pon tu usuario y contraseña de Atlas.
+# atlas.properties está en .gitignore: no se sube a GitHub.
+spring.mongodb.uri=mongodb+srv://USUARIO:CONTRASENA@cluster0.y4uj1ic.mongodb.net/levelup?retryWrites=true&w=majority
