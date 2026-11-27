@@ -1,0 +1,7 @@
+/target/
+/atlas.properties
+.github/
+.DS_Store
+.idea/
+.vscode/
+*.log
