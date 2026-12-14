@@ -9,17 +9,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-/** Reglas de negocio de los usuarios: validación, duplicados y encriptación de la clave. */
 @Service
 public class UsuariosService {
-    // Las mismas reglas que valida el formulario de la tienda (Evaluación 1).
     private static final String PATRON_RUT = "[0-9]{7,8}-[0-9kK]";
     private static final String PATRON_TELEFONO = "[0-9]{9}";
     private static final String PATRON_CORREO = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+";
 
     private final RepositorioUsuarios repositorio;
-    // BCrypt (bean de ConfiguracionSeguridad): genera un hash distinto cada vez y no se
-    // puede revertir a la clave original. El mismo encoder verifica la clave en el login.
     private final PasswordEncoder encriptador;
 
     public UsuariosService(RepositorioUsuarios repositorio, PasswordEncoder encriptador) {
@@ -31,7 +27,6 @@ public class UsuariosService {
         return repositorio.findAll(Sort.by(Sort.Direction.DESC, "fechaRegistro"));
     }
 
-    /** Devuelve el mensaje de error o null si los datos son válidos. */
     public String validar(Usuario datos) {
         if (datos.getNombre() == null || datos.getNombre().trim().length() < 3) {
             return "El nombre debe tener al menos 3 letras.";
@@ -51,7 +46,6 @@ public class UsuariosService {
         return null;
     }
 
-    /** Devuelve un mensaje si el correo o el RUT ya están registrados; si no, null. */
     public String buscarDuplicado(Usuario datos) {
         if (repositorio.existsByCorreo(datos.getCorreo().trim().toLowerCase())) {
             return "Ya existe una cuenta con ese correo.";
@@ -67,7 +61,6 @@ public class UsuariosService {
         datos.setNombre(datos.getNombre().trim());
         datos.setCorreo(datos.getCorreo().trim().toLowerCase());
         datos.setRut(datos.getRut().toUpperCase());
-        // Nunca se guarda la contraseña original: solo su hash BCrypt.
         datos.setClave(encriptador.encode(datos.getClave()));
         datos.setRol("CLIENTE");
         datos.setFechaRegistro(Instant.now());

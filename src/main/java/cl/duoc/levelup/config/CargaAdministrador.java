@@ -10,11 +10,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-/**
- * Crea la cuenta del administrador único al arrancar, solo si todavía no existe ningún ADMIN.
- * El registro público siempre asigna el rol CLIENTE y ningún endpoint crea administradores,
- * así que solo esta persona puede gestionar el inventario y los usuarios.
- */
 @Component
 public class CargaAdministrador implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(CargaAdministrador.class);

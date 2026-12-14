@@ -7,7 +7,6 @@ import java.util.Optional;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-/** Lógica de negocio del catálogo: el controlador nunca habla directo con Mongo. */
 @Service
 public class ProductosService {
     private final RepositorioProductos repositorio;
@@ -25,7 +24,6 @@ public class ProductosService {
     }
 
     public Producto crear(Producto datos) {
-        // El nuevo id es el mayor existente + 1 (misma regla que tenía el panel Admin).
         int siguienteId = repositorio.findTopByOrderByIdDesc().map(p -> p.getId() + 1).orElse(1);
         datos.set_id(null);
         datos.setId(siguienteId);
@@ -55,7 +53,6 @@ public class ProductosService {
         return producto.isPresent();
     }
 
-    /** Reglas de negocio mínimas. Devuelve el mensaje de error o null si es válido. */
     public String validar(Producto datos) {
         if (datos.getNombre() == null || datos.getNombre().isBlank()) {
             return "El nombre es obligatorio.";

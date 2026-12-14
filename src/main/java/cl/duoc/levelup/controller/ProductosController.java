@@ -21,18 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Endpoints REST del catálogo. Spring convierte los objetos Java a JSON y viceversa.
- *
- * GET    /api/productos        lista todos los productos
- * GET    /api/productos/{id}   un producto
- * POST   /api/productos        crea un producto (panel Admin)
- * PUT    /api/productos/{id}   actualiza un producto (stock, precio, etc.)
- * DELETE /api/productos/{id}   elimina un producto
- *
- * Los GET son públicos (la tienda los usa sin sesión). POST, PUT y DELETE requieren
- * un token JWT con rol ADMIN (ver ConfiguracionSeguridad).
- */
 @RestController
 @RequestMapping("/api/productos")
 @Tag(name = "Productos", description = "Catálogo de LevelUP Gaming guardado en MongoDB")

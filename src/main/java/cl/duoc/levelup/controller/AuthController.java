@@ -20,13 +20,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Autenticación con JWT.
- *
- * POST /api/auth/login     correo + contraseña → token JWT (público)
- * POST /api/auth/refresh   token vigente → token nuevo con más tiempo (renovación)
- * GET  /api/auth/me        datos del usuario dueño del token (verificación)
- */
 @RestController
 @RequestMapping("/api/auth")
 @Tag(name = "Autenticación", description = "Inicio de sesión, renovación y verificación del token JWT")
@@ -67,10 +60,8 @@ public class AuthController {
         }
         String correo = datos.correo().trim().toLowerCase();
         try {
-            // Spring Security busca el usuario y compara la clave con BCrypt.
             autenticador.authenticate(new UsernamePasswordAuthenticationToken(correo, datos.clave()));
         } catch (AuthenticationException e) {
-            // Mismo mensaje si el correo no existe o la clave es incorrecta: no revela qué falló.
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Correo o contraseña incorrectos."));
         }

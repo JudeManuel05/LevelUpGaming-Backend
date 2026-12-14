@@ -10,17 +10,11 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-/**
- * Documento de la colección "productos" en MongoDB.
- * Cada campo se guarda en Mongo y se devuelve como JSON en la API.
- */
 @Getter
 @Setter
 @NoArgsConstructor
 @Document(collection = "productos")
 public class Producto {
-    // _id es el identificador interno que Mongo crea automáticamente (ObjectId).
-    // @JsonIgnore lo oculta en la respuesta: el frontend usa el campo "id" numérico.
     @Id
     @JsonIgnore
     private ObjectId _id;

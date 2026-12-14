@@ -20,24 +20,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Reglas de acceso de la API.
- *
- * Público:        ver productos, registrarse, iniciar sesión y Swagger.
- * Con sesión:     /api/auth/me y /api/auth/refresh (cualquier rol).
- * Solo ADMIN:     crear, editar y eliminar productos; ver y eliminar usuarios.
- *
- * La API es "stateless": no guarda sesiones en el servidor. Cada petición se autentica
- * con el token JWT que envía el frontend.
- */
 @Configuration
 @EnableWebSecurity
 public class ConfiguracionSeguridad {
-
     @Bean
     public SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, JwtService jwtService) throws Exception {
         http
-                // CSRF protege formularios con cookies de sesión; con JWT en el header no aplica.
                 .csrf(csrf -> csrf.disable())
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
@@ -53,24 +41,19 @@ public class ConfiguracionSeguridad {
                         .requestMatchers("/api/usuarios", "/api/usuarios/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(errores -> errores
-                        // Sin token, token vencido o inválido → 401 Unauthorized.
                         .authenticationEntryPoint((peticion, respuesta, ex) -> responder(respuesta, 401,
                                 mensaje(peticion, "Debes iniciar sesión para usar esta función.")))
-                        // Token válido pero sin el rol necesario → 403 Forbidden.
                         .accessDeniedHandler((peticion, respuesta, ex) -> responder(respuesta, 403,
                                 "No tienes permisos para esta acción. Se requiere el rol ADMIN.")))
-                // El filtro JWT se ejecuta antes del filtro estándar de usuario y contraseña.
                 .addFilterBefore(new FiltroJwt(jwtService), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
-    /** BCrypt: hash con sal para guardar y comparar contraseñas. */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /** Le indica a Spring Security cómo buscar un usuario por su correo en MongoDB. */
     @Bean
     public UserDetailsService userDetailsService(RepositorioUsuarios repositorio) {
         return correo -> repositorio.findByCorreo(correo.trim().toLowerCase())
@@ -78,7 +61,6 @@ public class ConfiguracionSeguridad {
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
     }
 
-    /** Compara correo y contraseña (con BCrypt) usando el UserDetailsService de arriba. */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuracion) throws Exception {
         return configuracion.getAuthenticationManager();

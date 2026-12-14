@@ -12,11 +12,6 @@ import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Al arrancar, si la colección "productos" de Mongo está vacía, inserta los productos
- * de src/main/resources/data/productos.json. Si ya hay datos, no toca nada.
- * Así la primera vez que conectas a Atlas el catálogo queda cargado automáticamente.
- */
 @Component
 public class CargaInicialDatos implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(CargaInicialDatos.class);

@@ -17,7 +17,6 @@
         <jjwt.version>0.12.6</jjwt.version>
     </properties>
     <dependencies>
-        <!-- Swagger UI: documenta y permite probar la API desde el navegador. -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
@@ -28,22 +27,18 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-        <!-- Servidor HTTP y controladores REST. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
-        <!-- Conexión a MongoDB (local o Atlas) con Spring Data. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-mongodb</artifactId>
         </dependency>
-        <!-- Spring Security: protege las rutas según el rol (ADMIN / CLIENTE) e incluye BCrypt. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
-        <!-- JJWT: genera, firma y verifica los tokens JWT. -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>

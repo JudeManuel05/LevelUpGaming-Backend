@@ -17,16 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Endpoints de usuarios (colección "usuarios" en MongoDB).
- *
- * GET    /api/usuarios        lista los usuarios registrados (sin contraseñas)
- * POST   /api/usuarios        registra un usuario desde el formulario de la tienda
- * DELETE /api/usuarios/{id}   elimina un usuario (panel Admin)
- *
- * Listar y eliminar requieren un token con rol ADMIN (ver ConfiguracionSeguridad).
- * Registrar es público y siempre crea cuentas con rol CLIENTE.
- */
 @RestController
 @RequestMapping("/api/usuarios")
 @Tag(name = "Usuarios", description = "Cuentas creadas en el formulario de registro")

@@ -15,11 +15,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
                 + "Para las rutas protegidas: POST /api/auth/login, copia el token y presiona Authorize.",
         version = "1.0"),
         security = @SecurityRequirement(name = "bearerAuth"))
-// Agrega el botón "Authorize" en Swagger para enviar el header Authorization: Bearer <token>.
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class LevelUpApplication {
     public static void main(String[] args) {
-        // Spring inicia el servidor HTTP (puerto 8081) y detecta los componentes del paquete.
         SpringApplication.run(LevelUpApplication.class, args);
     }
 }
