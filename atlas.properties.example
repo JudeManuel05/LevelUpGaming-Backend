@@ -1,3 +1,9 @@
 # Copia este archivo como "atlas.properties" y pon tu usuario y contraseña de Atlas.
 # atlas.properties está en .gitignore: no se sube a GitHub.
 spring.mongodb.uri=mongodb+srv://USUARIO:CONTRASENA@cluster0.y4uj1ic.mongodb.net/levelup?retryWrites=true&w=majority
+
+# Clave para firmar los JWT (Base64 de 32 bytes o más). Generar con: openssl rand -base64 48
+# app.jwt.secreto=PEGAR_AQUI_LA_CLAVE_BASE64
+# Opcional: credenciales del administrador único (solo se usan la primera vez).
+# app.admin.correo=admin@levelupgaming.cl
+# app.admin.clave=UNA_CLAVE_SEGURA

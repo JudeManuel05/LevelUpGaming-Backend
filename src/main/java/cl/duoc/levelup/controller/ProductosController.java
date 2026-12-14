@@ -29,6 +29,9 @@ import org.springframework.web.bind.annotation.RestController;
  * POST   /api/productos        crea un producto (panel Admin)
  * PUT    /api/productos/{id}   actualiza un producto (stock, precio, etc.)
  * DELETE /api/productos/{id}   elimina un producto
+ *
+ * Los GET son públicos (la tienda los usa sin sesión). POST, PUT y DELETE requieren
+ * un token JWT con rol ADMIN (ver ConfiguracionSeguridad).
  */
 @RestController
 @RequestMapping("/api/productos")
@@ -60,9 +63,11 @@ public class ProductosController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @Operation(summary = "Crear un producto", description = "El id se asigna automáticamente (mayor id + 1).")
+    @Operation(summary = "Crear un producto", description = "Solo ADMIN. El id se asigna automáticamente (mayor id + 1).")
     @ApiResponse(responseCode = "201", description = "Producto creado")
     @ApiResponse(responseCode = "400", description = "Datos inválidos")
+    @ApiResponse(responseCode = "401", description = "Sin token o token inválido")
+    @ApiResponse(responseCode = "403", description = "El token no tiene rol ADMIN")
     @PostMapping
     public ResponseEntity<?> crear(@RequestBody Producto datos) {
         String error = servicio.validar(datos);
@@ -72,10 +77,12 @@ public class ProductosController {
         return ResponseEntity.status(HttpStatus.CREATED).body(servicio.crear(datos));
     }
 
-    @Operation(summary = "Actualizar un producto", description = "Reemplaza nombre, categoría, marca, precio y stock.")
+    @Operation(summary = "Actualizar un producto", description = "Solo ADMIN. Reemplaza nombre, categoría, marca, precio y stock.")
     @ApiResponse(responseCode = "200", description = "Producto actualizado")
     @ApiResponse(responseCode = "400", description = "Datos inválidos")
     @ApiResponse(responseCode = "404", description = "No existe un producto con ese id")
+    @ApiResponse(responseCode = "401", description = "Sin token o token inválido")
+    @ApiResponse(responseCode = "403", description = "El token no tiene rol ADMIN")
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizar(@PathVariable int id, @RequestBody Producto datos) {
         String error = servicio.validar(datos);
@@ -87,9 +94,11 @@ public class ProductosController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @Operation(summary = "Eliminar un producto")
+    @Operation(summary = "Eliminar un producto", description = "Solo ADMIN.")
     @ApiResponse(responseCode = "204", description = "Producto eliminado")
     @ApiResponse(responseCode = "404", description = "No existe un producto con ese id")
+    @ApiResponse(responseCode = "401", description = "Sin token o token inválido")
+    @ApiResponse(responseCode = "403", description = "El token no tiene rol ADMIN")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable int id) {
         return servicio.eliminar(id)

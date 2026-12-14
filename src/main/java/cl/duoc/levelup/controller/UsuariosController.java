@@ -23,6 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
  * GET    /api/usuarios        lista los usuarios registrados (sin contraseñas)
  * POST   /api/usuarios        registra un usuario desde el formulario de la tienda
  * DELETE /api/usuarios/{id}   elimina un usuario (panel Admin)
+ *
+ * Listar y eliminar requieren un token con rol ADMIN (ver ConfiguracionSeguridad).
+ * Registrar es público y siempre crea cuentas con rol CLIENTE.
  */
 @RestController
 @RequestMapping("/api/usuarios")
@@ -35,7 +38,10 @@ public class UsuariosController {
     }
 
     @Operation(summary = "Listar los usuarios",
-            description = "Devuelve los usuarios del más reciente al más antiguo. La contraseña nunca se incluye.")
+            description = "Solo ADMIN. Devuelve los usuarios del más reciente al más antiguo. La contraseña nunca se incluye.")
+    @ApiResponse(responseCode = "200", description = "Lista de usuarios")
+    @ApiResponse(responseCode = "401", description = "Sin token o token inválido")
+    @ApiResponse(responseCode = "403", description = "El token no tiene rol ADMIN")
     @GetMapping
     public List<Usuario> listar() {
         return servicio.listar();
@@ -59,13 +65,23 @@ public class UsuariosController {
         return ResponseEntity.status(HttpStatus.CREATED).body(servicio.registrar(datos));
     }
 
-    @Operation(summary = "Eliminar un usuario")
+    @Operation(summary = "Eliminar un usuario", description = "Solo ADMIN. La cuenta del administrador no se puede eliminar.")
     @ApiResponse(responseCode = "204", description = "Usuario eliminado")
+    @ApiResponse(responseCode = "401", description = "Sin token o token inválido")
+    @ApiResponse(responseCode = "403", description = "El token no tiene rol ADMIN")
     @ApiResponse(responseCode = "404", description = "No existe un usuario con ese id")
+    @ApiResponse(responseCode = "409", description = "Es la cuenta del administrador")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable String id) {
-        return servicio.eliminar(id)
-                ? ResponseEntity.noContent().build()
-                : ResponseEntity.notFound().build();
+    public ResponseEntity<?> eliminar(@PathVariable String id) {
+        var usuario = servicio.buscar(id);
+        if (usuario.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        if ("ADMIN".equals(usuario.get().getRol())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "No se puede eliminar la cuenta del administrador."));
+        }
+        servicio.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

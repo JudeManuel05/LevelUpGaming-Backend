@@ -4,8 +4,9 @@ import cl.duoc.levelup.model.Usuario;
 import cl.duoc.levelup.repository.RepositorioUsuarios;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 /** Reglas de negocio de los usuarios: validación, duplicados y encriptación de la clave. */
@@ -17,11 +18,13 @@ public class UsuariosService {
     private static final String PATRON_CORREO = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+";
 
     private final RepositorioUsuarios repositorio;
-    // BCrypt genera un hash distinto cada vez y no se puede revertir a la clave original.
-    private final BCryptPasswordEncoder encriptador = new BCryptPasswordEncoder();
+    // BCrypt (bean de ConfiguracionSeguridad): genera un hash distinto cada vez y no se
+    // puede revertir a la clave original. El mismo encoder verifica la clave en el login.
+    private final PasswordEncoder encriptador;
 
-    public UsuariosService(RepositorioUsuarios repositorio) {
+    public UsuariosService(RepositorioUsuarios repositorio, PasswordEncoder encriptador) {
         this.repositorio = repositorio;
+        this.encriptador = encriptador;
     }
 
     public List<Usuario> listar() {
@@ -69,6 +72,10 @@ public class UsuariosService {
         datos.setRol("CLIENTE");
         datos.setFechaRegistro(Instant.now());
         return repositorio.save(datos);
+    }
+
+    public Optional<Usuario> buscar(String id) {
+        return repositorio.findById(id);
     }
 
     public boolean eliminar(String id) {
